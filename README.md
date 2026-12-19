@@ -1,56 +1,39 @@
 # Sudoku Solver in C
 
-Risolutore di griglie Sudoku 9×9 scritto in **C**, basato su una combinazione di tecniche deduttive di logica e un fallback di ricerca tramite **backtracking**.
+Risolutore di griglie Sudoku 9×9 scritto in **C**, realizzato per il corso di **Calcolatori Elettronici** (a.a. 2023/2024, Prof. Alessandro Pellegrini) come Homework.
 
-## Contesto del progetto
+Il solver combina tecniche euristiche e **backtracking** nel caso non bastino.
 
-* **Corso:** Calcolatori Elettronici
-* **Docente:** Alessandro Pellegrini
-* **Anno accademico:** 2023/2024
-* **Tipologia:** Homework 1 
+## Come funziona
 
-## Algoritmi implementati
+Ogni cella è rappresentata da una struct `casella` che mantiene il valore effettivo e l'array dei candidati ancora possibili (`poss[9]`).
 
-Il programma rappresenta ogni cella della griglia con una struct `casella` che memorizza il valore effettivo e l'array dei candidati ancora ammissibili (`poss[9]`). La risoluzione avviene in due fasi:
+1. **Risoluzione logica (iterativa)** – applicata ciclicamente finché aggiunge nuovi numeri:
+   - *Candidate Checking (Naked Singles)*: riempie le celle con un solo candidato e aggiorna riga, colonna e box 3×3.
+   - *Place Finding (Hidden Singles)*: assegna un numero quando ha una sola posizione valida in una riga, colonna o box.
+   - *Hidden Solo (Pointing Pairs)*: se in un box un candidato compare solo su due celle allineate, lo elimina dal resto della riga o colonna.
+2. **Backtracking** – se la logica non basta a completare la griglia, avvia una ricerca ricorsiva fino a trovare una soluzione valida.
 
-1. **Risoluzione logica iterativa:** applica ciclicamente (finché la somma dei valori nella griglia continua a crescere) le seguenti tecniche:
-   * **Candidate Checking (Naked Singles):** assegna una cella quando le rimane un solo valore possibile, aggiornando i candidati della sua riga, colonna e regione 3×3.
-   * **Place Finding (Hidden Singles):** verifica se un candidato può essere inserito in una sola posizione all'interno di una riga, di una colonna o di una regione 3×3.
-   * **Hidden Solo (Pointing Pairs):** all'interno di una regione 3×3, se un numero compare come candidato solo in due celle allineate sulla stessa riga o colonna, lo elimina come candidato dalle altre celle della stessa riga/colonna negli altri riquadri.
-2. **Backtracking:** se le tecniche deduttive non bastano a completare la griglia, viene eseguita una ricerca ricorsiva con backtracking fino a trovare una configurazione valida.
+## Struttura del progetto
 
-## Struttura del repository
-
-* `Makefile` – Compilazione del progetto con flag `-Wall -Wextra -Wpedantic -g`.
-* `src/main.c` – Gestisce l'input da riga di comando (indice della griglia `[1, 4]`), la stampa e la validazione della soluzione.
-* `src/problems.h` – Contiene 4 griglie di test di difficoltà crescente.
-* `src/solver.c` – Implementazione degli algoritmi di risoluzione.
-* `src/validator.c` – Verifica la correttezza della griglia risolta.
+```text
+sudoku-solver-c/
+├── src/               
+│   ├── main.c          Legge l'input (1–4), stampa la griglia e valida il risultato
+│   ├── problems.h      Contiene le 4 griglie di test di difficoltà crescente
+│   ├── solver.c        Implementazione degli algoritmi di risoluzione
+│   └── validator.c     Verifica la correttezza della soluzione
+├── .gitignore         
+├── LICENSE             
+├── Makefile            
+└── README.md           
+```
 
 ## Compilazione ed esecuzione
 
-### Prerequisiti
-* `gcc` (o un altro compilatore C compatibile)
-* `make`
-
-### 1. Compilare il programma
-Dalla cartella principale del repository, esegui:
+Richiede `gcc` e `make`.
 
 ```bash
-make
+make          # compila e genera l'eseguibile ./sudoku
+./sudoku 1    # risolve una griglia (sostituisci 1 con un numero da 1 a 4)
 ```
-
-Questo comando genererà l'eseguibile `sudoku`.
-
-### 2. Eseguire il risolutore
-Passa come argomento da riga di comando un numero da `1` a `4` per selezionare una delle quattro griglie di difficoltà crescente definite in `src/problems.h`:
-
-```bash
-./sudoku 1
-./sudoku 2
-./sudoku 3
-./sudoku 4
-```
-
-Il programma risolverà la griglia scelta, stamperà il risultato a schermo e verificherà la validità della soluzione tramite `validator.c`.
-
